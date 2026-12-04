@@ -1,45 +1,26 @@
-import { spawn } from 'node:child_process';
-import path from 'node:path';
+﻿import path from 'node:path';
+import fs from 'node:fs/promises';
+import { startPreview } from './lib/preview.mjs';
 import { chromium } from 'playwright';
 
-const PORT = 4174;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
 const SCENE_IDS = ['s01', 's02', 's03', 's04', 's05', 's06', 's07', 's08', 's09', 's10', 's11'];
-
-async function waitForServer(url, timeoutMs = 15_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {
-      // not ready yet
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  throw new Error(`Preview server did not respond within ${timeoutMs}ms`);
-}
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
 async function main() {
-  const viteEntry = path.resolve('node_modules', 'vite', 'bin', 'vite.js');
-  const server = spawn(
-    process.execPath,
-    [viteEntry, 'preview', '--port', String(PORT), '--host', '127.0.0.1', '--strictPort'],
-    { stdio: 'pipe' },
-  );
+  const preview = await startPreview();
+  const BASE_URL = preview.url;
 
   const results = [];
   const consoleErrors = [];
   let browser;
+  let page;
 
   try {
-    await waitForServer(BASE_URL);
     browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+    page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(`console.error: ${msg.text()}`);
     });
@@ -47,13 +28,13 @@ async function main() {
 
     // 1. No console errors through all 11 scenes.
     for (const sceneId of SCENE_IDS) {
-      await page.goto(`${BASE_URL}/?scene=${sceneId}`, { waitUntil: 'networkidle' });
+      await page.goto(`${BASE_URL}/?qa=1&scene=${sceneId}`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(250);
     }
     results.push({ name: '11 scenes load without console errors', pass: consoleErrors.length === 0 });
 
     // 2. S03 map, popover, base map toggle, reset, hotkeys.
-    await page.goto(`${BASE_URL}/?scene=s03`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/?qa=1&scene=s03`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(600);
 
     const mapFrame = page.getByTestId('map-frame');
@@ -107,7 +88,7 @@ async function main() {
 
     // 3. 1366x768: page stays fixed, only the right column scrolls.
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.goto(`${BASE_URL}/?scene=s03`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/?qa=1&scene=s03`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(500);
     const layout = await page.evaluate(() => {
       const column = document.querySelector('[data-testid="right-column"]');
@@ -130,7 +111,7 @@ async function main() {
     results.push({ name: '1366x768 layout: fixed page, internal column scroll', pass: true });
 
     // Hotkeys: 3, H, R, T.
-    await page.goto(`${BASE_URL}/?scene=s01`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/?qa=1&scene=s01`, { waitUntil: 'networkidle' });
     await page.keyboard.press('3');
     await page.waitForTimeout(300);
     const activeChip = await page.locator('[aria-current="page"]').innerText();
@@ -162,14 +143,23 @@ async function main() {
 
     assert(consoleErrors.length === 0, `console errors: ${consoleErrors.join(' | ')}`);
   } catch (error) {
-    results.push({ name: 'runtime check failed', pass: false, error: error.message });
+    let detail = {};
+    if (page) {
+      detail = await page.evaluate(() => {
+        const state = window.__sim?.getState?.();
+        return { store: state ? { point: state.points.find((point) => point.name === 'TPS3R 1'), tasks: state.tasks, reports: state.reports, clock: { running: state.clock.running, speed: state.clock.speed }, lastEvent: state.lastEvent } : 'window.__sim unavailable', testIds: [...document.querySelectorAll('[data-testid]')].map((el) => ({ testId: el.getAttribute('data-testid'), text: (el.innerText || el.textContent || '').trim().slice(0, 240) })), mapOverlayPane: document.querySelector('.leaflet-overlay-pane')?.outerHTML ?? 'map overlay pane missing' };
+      }).catch((diagnosticError) => ({ diagnosticError: String(diagnosticError) }));
+      await fs.mkdir(path.resolve('shots'), { recursive: true });
+      await page.screenshot({ path: path.resolve('shots/debug-qa-s03.png'), fullPage: true }).catch(() => {});
+    }
+    results.push({ name: 'runtime check failed', pass: false, error: `${error.message}\nDiagnostics: ${JSON.stringify({ ...detail, lastConsoleMessages: consoleErrors.slice(-20), screenshot: 'shots/debug-qa-s03.png' }, null, 2)}` });
   } finally {
     if (browser) await browser.close();
-    server.kill();
+    await preview.stop();
   }
 
   for (const result of results) {
-    console.log(`${result.pass ? 'PASS' : 'FAIL'} — ${result.name}${result.error ? `: ${result.error}` : ''}`);
+    console.log(`${result.pass ? 'PASS' : 'FAIL'} â€” ${result.name}${result.error ? `: ${result.error}` : ''}`);
   }
   if (consoleErrors.length > 0) {
     console.log('Console errors:');
@@ -182,3 +172,6 @@ main().catch((error) => {
   console.error(error);
   process.exit(1);
 });
+
+
+

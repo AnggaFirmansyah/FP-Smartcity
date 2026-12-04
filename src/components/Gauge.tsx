@@ -13,6 +13,7 @@ interface GaugeProps {
   testId?: string;
   /** Tighter typography and arc for the narrow split-view dashboard. */
   dense?: boolean;
+  pointId?: string;
   onSelect?: () => void;
 }
 
@@ -61,6 +62,7 @@ export function Gauge({
   highlighted = false,
   testId,
   dense = false,
+  pointId,
   onSelect,
 }: GaugeProps) {
   const clamped = Math.max(0, Math.min(100, fillPct));
@@ -90,24 +92,24 @@ export function Gauge({
         <div className="min-w-0">
           <div
             className={`font-semibold text-[var(--text)] ${
-              dense ? 'text-[11px] leading-tight' : 'text-sm'
+              dense ? 'text-sm leading-tight' : 'text-sm'
             }`}
           >
             {name}
           </div>
           <div
-            className={`text-[var(--text-muted)] ${dense ? 'text-[10px]' : 'text-xs'}`}
+            className={`text-[var(--text-muted)] ${dense ? 'text-[11px]' : 'text-xs'}`}
           >
             {dense ? SOURCE_LABEL[source] : `Sumber: ${SOURCE_LABEL[source]}`}
           </div>
         </div>
-        <StatusBadge status={status} />
+        <span className={dense ? '[&_*]:text-xs' : ''}><StatusBadge status={status} /></span>
       </div>
 
       <div className="flex w-full items-center justify-center">
         <svg
           viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-          className={dense ? 'h-[66px] w-[84px] shrink-0' : 'h-[88px] w-[110px] shrink-0'}
+          className={dense ? 'h-[82px] w-[104px] shrink-0' : 'h-[88px] w-[110px] shrink-0'}
           aria-hidden="true"
         >
           <path
@@ -141,7 +143,8 @@ export function Gauge({
             y={thresholdLabel.y.toFixed(2)}
             textAnchor="middle"
             dominantBaseline="central"
-            className="tabular-nums fill-[var(--text)] text-[10px] font-bold"
+            data-testid={pointId ? `gauge-threshold-${pointId}` : undefined}
+            className={`tabular-nums fill-[var(--text)] ${dense ? 'text-[11px]' : 'text-[10px]'} font-bold`}
           >
             {DESIGN_TARGETS.earlyWarningPct}%
           </text>
@@ -149,18 +152,19 @@ export function Gauge({
             x={CX}
             y={CY + 2}
             textAnchor="middle"
-            className="tabular-nums fill-[var(--text)] text-[21px] font-bold"
+            data-testid={pointId ? `gauge-value-${pointId}` : undefined}
+            className={`tabular-nums fill-[var(--text)] ${dense ? 'text-[25px]' : 'text-[21px]'} font-bold`}
           >
             {clamped}%
           </text>
-          <text
+          {!dense && <text
             x={CX}
             y={CY + 18}
             textAnchor="middle"
             className="fill-[var(--text-muted)] text-[10.5px]"
           >
             Ambang {DESIGN_TARGETS.earlyWarningPct}%
-          </text>
+          </text>}
         </svg>
       </div>
     </button>

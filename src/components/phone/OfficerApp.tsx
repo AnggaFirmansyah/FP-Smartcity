@@ -64,7 +64,7 @@ function AppHeader({
   onBack?: () => void;
 }) {
   return (
-    <header className="flex items-center gap-2 bg-[var(--p-accent)] px-4 py-3 text-white">
+    <header data-testid="officer-app-header" className="officer-app-header relative flex items-center gap-2 bg-[var(--p-accent)] px-4 py-3 text-white">
       {onBack && (
         <button
           type="button"
@@ -592,7 +592,7 @@ export function OfficerApp() {
           onClick={() => markNotificationRead(unread.id)}
           data-testid="officer-notification"
           aria-label={`${unread.title}. Ketuk untuk membaca.`}
-          className={`pointer-events-auto flex w-full items-start gap-2 rounded-xl border border-[var(--p-accent)] bg-[var(--p-surface)] px-3 py-2 text-left shadow-lg${
+            className={`pointer-events-auto flex w-full items-start gap-2 rounded-xl border border-[var(--p-accent)] bg-[var(--p-surface)] px-3 py-2 text-left shadow-lg${
             lastEvent?.refId === unread.refId ? ' phone-highlight-ring' : ''
           }`}
         >
@@ -651,7 +651,7 @@ export function OfficerApp() {
   }
 
   return (
-    <PhoneFrame data-testid="officer-phone" banner={banner}>
+    <PhoneFrame data-testid="officer-phone" banner={banner} bannerActive={!!unread}>
       {pulseTask && activeTask && activeTask.status === 'baru' ? (
         <div key={`task-pulse-${lastEvent?.at}`} className="pointer-events-none absolute inset-0">
           <span className="sr-only">Tugas tersorot</span>

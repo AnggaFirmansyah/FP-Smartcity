@@ -346,7 +346,7 @@ export function S03Dashboard({
               );
             })}
             <span className="ml-1 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 text-[11px] text-[var(--text-muted)]">
-              {compact ? 'Ilustrasi' : 'Data ilustrasi'}
+              Data ilustrasi
             </span>
           </div>
         </div>
@@ -386,6 +386,7 @@ export function S03Dashboard({
               selected={selectedPointId === pt.id}
               highlighted={highlightPointId === pt.id}
               testId={`gauge-${pt.id}`}
+              pointId={pt.id}
               dense={compact}
               onSelect={() => setSelectedPointId(pt.id === selectedPointId ? null : pt.id)}
             />

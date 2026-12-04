@@ -262,3 +262,6 @@
     animation: flow-dash 1.4s linear infinite;
   }
 }
+/* The notification floats over the blue band; retain the band and soften its labels. */
+.officer-app-header.has-notification > :not([data-testid="officer-notification"]) { visibility: hidden; opacity: 0; transition: opacity 300ms ease-out; }
+.officer-app-header > [data-testid="officer-notification"] { position: absolute; inset-inline: 16px; top: 50%; transform: translateY(-50%); }

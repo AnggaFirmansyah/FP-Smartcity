@@ -1,10 +1,8 @@
-import { spawn } from 'node:child_process';
-import fs from 'node:fs/promises';
+﻿import fs from 'node:fs/promises';
 import path from 'node:path';
+import { startPreview } from './lib/preview.mjs';
 import { chromium } from 'playwright';
 
-const PORT = 4173;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
 const SHOTS_DIR = path.resolve('shots');
 const SCENE_IDS = [
   's01',
@@ -20,32 +18,13 @@ const SCENE_IDS = [
   's11',
 ];
 
-async function waitForServer(url, timeoutMs = 15_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {
-      // Server not ready yet.
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`Preview server did not respond within ${timeoutMs}ms`);
-}
-
 async function main() {
   await fs.mkdir(SHOTS_DIR, { recursive: true });
 
-  const viteEntry = path.resolve('node_modules', 'vite', 'bin', 'vite.js');
-  const server = spawn(
-    process.execPath,
-    [viteEntry, 'preview', '--port', String(PORT), '--host', '127.0.0.1', '--strictPort'],
-    { stdio: 'pipe' },
-  );
+  const preview = await startPreview();
+  const BASE_URL = preview.url;
 
   try {
-    await waitForServer(BASE_URL);
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     const errors = [];
@@ -60,7 +39,7 @@ async function main() {
         await page.addInitScript((t) => {
           localStorage.setItem('smartwaste-theme', t);
         }, theme);
-        await page.goto(`${BASE_URL}/?scene=${sceneId}`, { waitUntil: 'networkidle' });
+        await page.goto(`${BASE_URL}/?qa=1&scene=${sceneId}`, { waitUntil: 'networkidle' });
         await page.evaluate((t) => {
           document.documentElement.setAttribute('data-theme', t);
         }, theme);
@@ -83,7 +62,7 @@ async function main() {
           await page.addInitScript((t) => {
             localStorage.setItem('smartwaste-theme', t);
           }, theme);
-          await page.goto(`${BASE_URL}/?scene=${sceneId}`, { waitUntil: 'networkidle' });
+          await page.goto(`${BASE_URL}/?qa=1&scene=${sceneId}`, { waitUntil: 'networkidle' });
           await page.evaluate((t) => {
             document.documentElement.setAttribute('data-theme', t);
           }, theme);
@@ -107,7 +86,7 @@ async function main() {
         await page.addInitScript((t) => {
           localStorage.setItem('smartwaste-theme', t);
         }, theme);
-        await page.goto(`${BASE_URL}/?scene=s03`, { waitUntil: 'networkidle' });
+        await page.goto(`${BASE_URL}/?qa=1&scene=s03`, { waitUntil: 'networkidle' });
         await page.evaluate((t) => {
           document.documentElement.setAttribute('data-theme', t);
         }, theme);
@@ -123,7 +102,7 @@ async function main() {
     await page.addInitScript(() => {
       localStorage.setItem('smartwaste-theme', 'dark');
     });
-    await page.goto(`${BASE_URL}/?scene=s03`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/?qa=1&scene=s03`, { waitUntil: 'networkidle' });
     await page.evaluate(() => {
       document.documentElement.setAttribute('data-theme', 'dark');
     });
@@ -141,7 +120,7 @@ async function main() {
       `Captured ${SCENE_IDS.length * 2} scene screenshots plus S03 viewport variants in ${SHOTS_DIR}`,
     );
   } finally {
-    server.kill();
+    await preview.stop();
   }
 }
 
@@ -149,3 +128,4 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+

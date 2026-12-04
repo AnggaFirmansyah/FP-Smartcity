@@ -74,41 +74,6 @@ function ReportStepper({ status }: { status: ReportStatus }) {
 function PhotoPlaceholder() {
   return (
     <div className={styles.photo} aria-label="Pratinjau foto ilustrasi">
-      <svg viewBox="0 0 320 124" role="img" aria-hidden="true">
-        <rect width="320" height="124" fill="var(--p-accent-soft)" />
-        <rect y="78" width="320" height="46" fill="var(--p-surface-2)" />
-        <path d="M0 78h320" stroke="var(--p-border)" strokeWidth="2" />
-        <rect x="18" y="34" width="45" height="44" rx="3" fill="var(--p-surface)" />
-        <rect x="25" y="42" width="12" height="10" rx="1" fill="var(--p-accent)" opacity="0.55" />
-        <rect x="43" y="42" width="12" height="10" rx="1" fill="var(--p-accent)" opacity="0.35" />
-        <rect x="70" y="47" width="34" height="31" rx="3" fill="var(--p-surface)" />
-        <rect x="228" y="28" width="55" height="50" rx="3" fill="var(--p-surface)" />
-        <rect x="236" y="37" width="16" height="12" rx="1" fill="var(--p-accent)" opacity="0.45" />
-        <rect x="257" y="37" width="16" height="12" rx="1" fill="var(--p-accent)" opacity="0.55" />
-        <rect x="116" y="56" width="82" height="22" rx="3" fill="var(--p-border)" opacity="0.5" />
-        <path
-          d="M138 67c0-8 6-14 13-14s13 6 13 14v10h-26V67Z"
-          fill="var(--p-warn)"
-          opacity="0.8"
-        />
-        <path
-          d="M166 69c0-6 5-11 11-11s11 5 11 11v8h-22v-8Z"
-          fill="var(--p-warn)"
-          opacity="0.65"
-        />
-        <path
-          d="M128 62c0-5 4-9 9-9s9 4 9 9v15h-18V62Z"
-          fill="var(--p-warn)"
-          opacity="0.9"
-        />
-        <path
-          d="M186 72c0-5 4-9 9-9s9 4 9 9v6h-18v-6Z"
-          fill="var(--p-warn)"
-          opacity="0.55"
-        />
-        <rect x="0" y="101" width="320" height="4" fill="var(--p-border)" opacity="0.55" />
-        <path d="M28 116h264" stroke="var(--p-surface)" strokeWidth="3" strokeDasharray="13 11" />
-      </svg>
       <div className={styles.photoHint}>
         <span className={styles.photoIcon}>
           <Camera className="h-5 w-5" aria-hidden="true" />
@@ -158,6 +123,7 @@ function LaporTab({
   if (submitted) {
     return (
       <div
+        data-testid="report-success"
         key={`${submitted.id}-${submittedHighlighted ? lastEvent?.at : 'idle'}`}
         className={`${styles.card}${submittedHighlighted ? ' phone-highlight-ring' : ''}`}
       >
@@ -255,6 +221,7 @@ function LaporTab({
         <button
           type="button"
           role="switch"
+          data-testid="anonymous-toggle"
           aria-checked={anonymous}
           aria-label="Lapor anonim"
           className={styles.switch}
@@ -440,6 +407,7 @@ export function ResidentApp({ demoMode }: { demoMode: boolean }) {
               key={id}
               type="button"
               aria-current={tab === id ? 'page' : undefined}
+              data-testid={`tab-${id}`}
               onClick={() => setTab(id)}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import { BatteryFull, Signal, Wifi } from 'lucide-react';
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { formatSimTime } from '../sim/clock';
 import { useSimStore } from '../sim/store';
 
@@ -11,6 +12,7 @@ interface PhoneFrameProps {
   children: ReactNode;
   /** Rendered in a top overlay so it can slide down over the screen content. */
   banner?: ReactNode;
+  bannerActive?: boolean;
   'data-testid'?: string;
 }
 
@@ -22,11 +24,13 @@ interface PhoneFrameProps {
 export function PhoneFrame({
   children,
   banner,
+  bannerActive = !!banner,
   'data-testid': dataTestId = 'phone-frame',
 }: PhoneFrameProps) {
   const simMinutes = useSimStore((state) => state.clock.simMinutes);
   const hostRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
+  const [header, setHeader] = useState<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -44,6 +48,13 @@ export function PhoneFrame({
     observer.observe(host);
     return () => observer.disconnect();
   }, []);
+
+  useLayoutEffect(() => {
+    const target = hostRef.current?.querySelector<HTMLElement>('[data-testid="officer-app-header"]') ?? null;
+    target?.classList.toggle('has-notification', bannerActive);
+    setHeader(target);
+    return () => target?.classList.remove('has-notification');
+  }, [banner, bannerActive]);
 
   const scaledWidth = PHONE_WIDTH * scale;
   const scaledHeight = PHONE_HEIGHT * scale;
@@ -87,11 +98,7 @@ export function PhoneFrame({
 
             <div className="relative min-h-0 flex-1 overflow-hidden">{children}</div>
 
-            {banner && (
-              <div className="pointer-events-none absolute inset-x-2 top-[42px] z-30">
-                {banner}
-              </div>
-            )}
+            {banner && header ? createPortal(banner, header) : null}
 
             <div
               className="pointer-events-none absolute bottom-1.5 left-1/2 z-20 h-1 w-[118px] -translate-x-1/2 rounded-full bg-[var(--p-text)]/30"

@@ -487,7 +487,10 @@ export function MapView({
                   fillColor: 'var(--warn)',
                   fillOpacity: 0.85,
                   weight: 2,
-                  className: 'report-map-pin',
+                  className: 'report-pin',
+                }}
+                eventHandlers={{
+                  add: (event) => event.target.getElement()?.setAttribute('data-report-id', rep.id),
                 }}
               >
                 <Tooltip>
