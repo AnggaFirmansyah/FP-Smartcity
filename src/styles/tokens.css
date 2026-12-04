@@ -1,0 +1,33 @@
+:root,
+[data-theme='dark'] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #273449;
+  --border: #334155;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --accent: #60a5fa;
+  --accent-soft: #93c5fd;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --crit: #f87171;
+  --offline: #64748b;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --accent: #2563eb;
+  --accent-soft: #bfdbfe;
+  /* Tuned from #059669 / #94a3b8 to keep >= 4.5:1 text contrast on white surface */
+  --ok: #047857;
+  --warn: #b45309;
+  --crit: #dc2626;
+  --offline: #64748b;
+  color-scheme: light;
+}
