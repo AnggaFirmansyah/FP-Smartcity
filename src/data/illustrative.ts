@@ -8,7 +8,14 @@ export const ILLUSTRATIVE_KPI_BASELINE = {
 } as const;
 
 export const ILLUSTRATIVE_TRUCK_SEEDS = [
-  { id: 'armada-1', label: 'Truk 01', lat: -7.835, lng: 110.392 },
-  { id: 'armada-2', label: 'Truk 02', lat: -7.848, lng: 110.415 },
-  { id: 'armada-3', label: 'Truk 03', lat: -7.842, lng: 110.436 },
+  // Fallback seed position only; the initial state and each tick derive the
+  // truck pose from the same point->edge route drawn on the map.
+  { id: 'armada-1', label: 'T01', lat: -7.8014, lng: 110.3647 },
+  { id: 'armada-2', label: 'T02', lat: -7.8145, lng: 110.3822 },
+  { id: 'armada-3', label: 'T03', lat: -7.7955, lng: 110.391 },
+] as const;
+
+export const ILLUSTRATIVE_GEROBAG_SEEDS = [
+  { id: 'gerobag-1', label: 'G01', state: 'idle' as const, assignedPointId: 'depo-utama' },
+  { id: 'gerobag-2', label: 'G02', state: 'idle' as const, assignedPointId: null },
 ] as const;

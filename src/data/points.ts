@@ -63,6 +63,35 @@ export const INITIAL_MONITORING_POINTS: readonly MonitoringPointSeed[] = [
   },
 ] as const;
 
+/**
+ * Illustrative non-sensor points. They are entered manually by field officers
+ * and are intentionally not drawn as sensor markers on the map.
+ */
+export const INITIAL_MANUAL_POINTS: readonly MonitoringPointSeed[] = [
+  {
+    id: 'manual-gondokusuman',
+    name: 'Bank Sampah Gondokusuman',
+    type: 'tps3r',
+    lat: -7.7927,
+    lng: 110.3887,
+    fillPct: 48,
+    online: true,
+    source: 'manual',
+    hasSensor: false,
+  },
+  {
+    id: 'manual-jetis',
+    name: 'TPS Non-sensor Jetis',
+    type: 'tps3r',
+    lat: -7.7839,
+    lng: 110.37,
+    fillPct: 66,
+    online: true,
+    source: 'manual',
+    hasSensor: false,
+  },
+] as const;
+
 export const PROCESSING_SITES = [
   {
     id: 'itf-bawuran',

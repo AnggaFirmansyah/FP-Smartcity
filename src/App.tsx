@@ -7,6 +7,9 @@ import { useHotkeys } from './app/useHotkeys';
 import { PlaceholderScene } from './scenes/PlaceholderScene';
 import { getSceneById, SCENES } from './scenes/registry';
 import { S03Dashboard } from './scenes/s03Dashboard/S03Dashboard';
+import { S04Incident } from './scenes/s04Incident/S04Incident';
+import { S05Officer } from './scenes/s05Officer/S05Officer';
+import { S06Resident } from './scenes/s06Resident/S06Resident';
 import { useSimStore } from './sim/store';
 
 const SPEED_STEPS = [0.5, 1, 2, 4, 8] as const;
@@ -24,6 +27,9 @@ export function App() {
 
   const running = useSimStore((s) => s.clock.running);
   const speed = useSimStore((s) => s.clock.speed);
+  const hasFillTransition = useSimStore((s) =>
+    s.points.some((point) => point.targetFill !== null),
+  );
   const tick = useSimStore((s) => s.tick);
   const setClockRunning = useSimStore((s) => s.setClockRunning);
   const setClockSpeed = useSimStore((s) => s.setClockSpeed);
@@ -33,13 +39,19 @@ export function App() {
     applyTheme(theme);
   }, [theme]);
 
+  // Direct links such as ?scene=s05 must start from the scene snapshot too.
   useEffect(() => {
-    if (!running) return;
+    resetSim(getSceneById(getInitialSceneId()).initialSnapshot);
+  }, [resetSim]);
+
+  useEffect(() => {
+    if (!running && !hasFillTransition) return;
     const timer = window.setInterval(() => {
-      tick(1);
+      // A check-in transition must finish even while the clock is paused.
+      tick(hasFillTransition && !running ? 0 : 1);
     }, 500);
     return () => window.clearInterval(timer);
-  }, [running, tick]);
+  }, [hasFillTransition, running, tick]);
 
   const activeScene = getSceneById(activeSceneId);
   const activeIndex = SCENES.findIndex((s) => s.id === activeScene.id);
@@ -91,7 +103,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion={demoMode ? 'never' : 'user'}>
-      <div className="flex min-h-screen flex-col overflow-x-hidden bg-[var(--bg)] text-[var(--text)]">
+      <div className="flex h-screen flex-col overflow-hidden bg-[var(--bg)] text-[var(--text)]">
         {!cleanMode && (
           <Header
             theme={theme}
@@ -118,7 +130,7 @@ export function App() {
           />
         )}
 
-        <main className="flex flex-1 flex-col p-4 lg:p-5">
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden p-4 lg:p-5">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeScene.id}
@@ -126,10 +138,16 @@ export function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="flex flex-1 flex-col"
+              className="flex min-h-0 flex-1 flex-col"
             >
               {activeScene.id === 's03' ? (
-                <S03Dashboard theme={theme} />
+                <S03Dashboard theme={theme} cleanMode={cleanMode} demoMode={demoMode} />
+              ) : activeScene.id === 's04' ? (
+                <S04Incident theme={theme} cleanMode={cleanMode} demoMode={demoMode} />
+              ) : activeScene.id === 's05' ? (
+                <S05Officer theme={theme} cleanMode={cleanMode} demoMode={demoMode} />
+              ) : activeScene.id === 's06' ? (
+                <S06Resident theme={theme} cleanMode={cleanMode} demoMode={demoMode} />
               ) : (
                 <div className="flex flex-1 items-center justify-center">
                   <PlaceholderScene scene={activeScene} />
@@ -141,7 +159,7 @@ export function App() {
 
         {!cleanMode && (
           <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-5 py-2 text-center text-xs text-[var(--text-muted)]">
-            Prototipe simulasi · data ilustrasi · Kelompok 29 · Batas kemantren skematik · Peta dasar CARTO / OpenStreetMap
+            Prototipe simulasi · data ilustrasi · Kelompok 29 · Batas administrasi: GADM (gadm.org), pemakaian akademik (via indonesia-geojson-archive, MIT) · Peta dasar opsional © OpenStreetMap contributors
           </footer>
         )}
       </div>

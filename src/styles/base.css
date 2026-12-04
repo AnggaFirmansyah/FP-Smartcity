@@ -27,8 +27,201 @@
 }
 
 .leaflet-container {
-  background: var(--surface-2) !important;
+  background-color: var(--surface) !important;
   font-family: inherit !important;
+}
+
+/*
+ * Phone screens intentionally have their own fixed light palette so they read
+ * like a real handset app next to the dashboard in either dashboard theme.
+ */
+.phone-screen {
+  --p-bg: #f2f5fa;
+  --p-surface: #ffffff;
+  --p-surface-2: #e9eef6;
+  --p-border: #cbd5e1;
+  --p-text: #0f172a;
+  --p-muted: #475569;
+  --p-accent: #1d4ed8;
+  --p-accent-soft: #dbeafe;
+  --p-ok: #047857;
+  --p-warn: #b45309;
+  --p-crit: #b91c1c;
+  --p-offline: #475569;
+  color-scheme: light;
+}
+
+.phone-frame {
+  --phone-bezel: #172033;
+  --phone-bezel-border: #334155;
+  --phone-camera: #475569;
+  --phone-shadow: #020617;
+  box-shadow: 0 22px 55px color-mix(in srgb, var(--phone-shadow) 52%, transparent);
+}
+
+.phone-screen .phone-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--p-border) transparent;
+}
+
+.phone-screen button:focus-visible,
+.phone-screen select:focus-visible,
+.phone-screen textarea:focus-visible,
+.phone-screen input:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+
+@keyframes sync-highlight {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--p-accent) 55%, transparent);
+  }
+  55% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--p-accent) 8%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.phone-highlight-ring {
+  animation: sync-highlight 1.2s ease-out 1;
+}
+
+.dashboard-highlight-ring {
+  animation: dashboard-highlight 1.2s ease-out 1;
+}
+
+@keyframes point-sync-pulse {
+  0% {
+    stroke-width: 2px;
+    stroke-opacity: 0.9;
+    fill-opacity: 0.12;
+  }
+  100% {
+    stroke-width: 14px;
+    stroke-opacity: 0;
+    fill-opacity: 0;
+  }
+}
+
+.point-sync-pulse {
+  animation: point-sync-pulse 1.2s ease-out 1;
+}
+
+@keyframes dashboard-highlight {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  55% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-highlight-ring {
+    animation: none;
+    outline: 2px solid var(--p-accent);
+    outline-offset: 2px;
+  }
+
+  .dashboard-highlight-ring {
+    animation: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .point-sync-pulse {
+    animation: none;
+  }
+
+  .demo-motion .phone-highlight-ring {
+    animation: sync-highlight 1.2s ease-out 1;
+  }
+
+  .demo-motion .dashboard-highlight-ring {
+    animation: dashboard-highlight 1.2s ease-out 1;
+  }
+
+  .demo-motion .point-sync-pulse {
+    animation: point-sync-pulse 1.2s ease-out 1;
+  }
+}
+
+/* Deliberate blueprint background when the optional base map is off. */
+.map-blueprint {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--border) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--border) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 55% 42%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 62%
+    );
+  background-size:
+    30px 30px,
+    30px 30px,
+    100% 100%;
+}
+
+.basemap-tiles-dark {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+
+.basemap-tiles-light {
+  filter: grayscale(0.4);
+}
+
+.kemantren-label-icon {
+  background: transparent;
+  border: 0;
+}
+
+.kemantren-map-label {
+  display: inline-block;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  color: var(--text-muted);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.truck-map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--bg) 45%, transparent);
+}
+
+.flow-arrow-icon {
+  background: transparent;
+  border: 0;
 }
 
 .leaflet-popup-content-wrapper,
@@ -62,5 +255,10 @@
 @media (prefers-reduced-motion: reduce) {
   .waste-flow-line {
     animation: none;
+  }
+
+  /* Demo mode is explicitly recording-oriented; keep the data-flow cue. */
+  .demo-motion .waste-flow-line {
+    animation: flow-dash 1.4s linear infinite;
   }
 }

@@ -1,4 +1,8 @@
-import type { SimState } from '../sim/store';
+import {
+  createIncidentSnapshot,
+  createInitialSimState,
+  type SimState,
+} from '../sim/store';
 
 export type NarratorSlot = 'A' | 'B' | 'C';
 
@@ -14,9 +18,27 @@ export const SCENES: readonly SceneMeta[] = [
   { id: 's01', number: 1, title: 'Hook masalah', narrator: 'A' },
   { id: 's02', number: 2, title: '3D: sensor node exploded view', narrator: 'A' },
   { id: 's03', number: 3, title: 'Dashboard normal', narrator: 'A' },
-  { id: 's04', number: 4, title: 'Insiden >= 85%', narrator: 'B' },
-  { id: 's05', number: 5, title: 'Sisi petugas', narrator: 'B' },
-  { id: 's06', number: 6, title: 'Sisi warga', narrator: 'B' },
+  {
+    id: 's04',
+    number: 4,
+    title: 'Insiden ≥ 85%',
+    narrator: 'B',
+    initialSnapshot: createIncidentSnapshot(84),
+  },
+  {
+    id: 's05',
+    number: 5,
+    title: 'Sisi petugas',
+    narrator: 'B',
+    initialSnapshot: createIncidentSnapshot(90, { withTask: true }),
+  },
+  {
+    id: 's06',
+    number: 6,
+    title: 'Sisi warga',
+    narrator: 'B',
+    initialSnapshot: createInitialSimState(),
+  },
   { id: 's07', number: 7, title: 'Skenario gagal: sensor offline', narrator: 'C' },
   { id: 's08', number: 8, title: 'Akses berjenjang', narrator: 'C' },
   { id: 's09', number: 9, title: 'Pasokan PSEL dan ekspor SIPSN', narrator: 'C' },

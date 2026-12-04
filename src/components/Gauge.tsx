@@ -9,6 +9,10 @@ interface GaugeProps {
   status: PointStatus;
   source: PointSource;
   selected?: boolean;
+  highlighted?: boolean;
+  testId?: string;
+  /** Tighter typography and arc for the narrow split-view dashboard. */
+  dense?: boolean;
   onSelect?: () => void;
 }
 
@@ -25,11 +29,13 @@ const SOURCE_LABEL: Record<PointSource, string> = {
   estimate: 'Estimasi',
 };
 
-const RADIUS = 44;
+const RADIUS = 42;
 const CX = 56;
 const CY = 56;
 const START_ANGLE = 135;
 const SWEEP_ANGLE = 270;
+const VIEW_WIDTH = 132;
+const VIEW_HEIGHT = 106;
 
 function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
   const rad = (angleDeg * Math.PI) / 180;
@@ -46,15 +52,26 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-export function Gauge({ name, fillPct, status, source, selected = false, onSelect }: GaugeProps) {
+export function Gauge({
+  name,
+  fillPct,
+  status,
+  source,
+  selected = false,
+  highlighted = false,
+  testId,
+  dense = false,
+  onSelect,
+}: GaugeProps) {
   const clamped = Math.max(0, Math.min(100, fillPct));
   const arcPath = describeArc(CX, CY, RADIUS, START_ANGLE, START_ANGLE + SWEEP_ANGLE);
   const totalLen = (SWEEP_ANGLE / 360) * 2 * Math.PI * RADIUS;
   const filledLen = (clamped / 100) * totalLen;
 
   const thresholdAngle = START_ANGLE + (DESIGN_TARGETS.earlyWarningPct / 100) * SWEEP_ANGLE;
-  const tickInner = polarToCartesian(CX, CY, RADIUS - 7, thresholdAngle);
-  const tickOuter = polarToCartesian(CX, CY, RADIUS + 7, thresholdAngle);
+  const tickInner = polarToCartesian(CX, CY, RADIUS - 4, thresholdAngle);
+  const tickOuter = polarToCartesian(CX, CY, RADIUS + 5, thresholdAngle);
+  const thresholdLabel = polarToCartesian(CX, CY, RADIUS + 16, thresholdAngle);
 
   const strokeColor = STATUS_COLOR[status];
 
@@ -62,20 +79,37 @@ export function Gauge({ name, fillPct, status, source, selected = false, onSelec
     <button
       type="button"
       onClick={onSelect}
-      className={`flex flex-col justify-between gap-2 rounded-xl border bg-[var(--surface)] p-3.5 text-left transition-colors ${
+      data-testid={testId}
+      className={`flex flex-col justify-between rounded-xl border bg-[var(--surface)] text-left transition-colors ${
+        dense ? 'gap-1 p-2' : 'gap-1.5 p-3'
+      } ${
         selected ? 'border-[var(--accent)]' : 'border-[var(--border)] hover:border-[var(--accent)]'
-      }`}
+      } ${highlighted ? 'dashboard-highlight-ring' : ''}`}
     >
-      <div className="flex w-full items-start justify-between gap-2">
-        <div>
-          <div className="text-sm font-semibold text-[var(--text)]">{name}</div>
-          <div className="text-xs text-[var(--text-muted)]">Sumber: {SOURCE_LABEL[source]}</div>
+      <div className="flex w-full items-start justify-between gap-1.5">
+        <div className="min-w-0">
+          <div
+            className={`font-semibold text-[var(--text)] ${
+              dense ? 'text-[11px] leading-tight' : 'text-sm'
+            }`}
+          >
+            {name}
+          </div>
+          <div
+            className={`text-[var(--text-muted)] ${dense ? 'text-[10px]' : 'text-xs'}`}
+          >
+            {dense ? SOURCE_LABEL[source] : `Sumber: ${SOURCE_LABEL[source]}`}
+          </div>
         </div>
         <StatusBadge status={status} />
       </div>
 
       <div className="flex w-full items-center justify-center">
-        <svg viewBox="0 0 112 96" className="h-24 w-28 shrink-0" aria-hidden="true">
+        <svg
+          viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+          className={dense ? 'h-[66px] w-[84px] shrink-0' : 'h-[88px] w-[110px] shrink-0'}
+          aria-hidden="true"
+        >
           <path
             d={arcPath}
             fill="none"
@@ -92,7 +126,7 @@ export function Gauge({ name, fillPct, status, source, selected = false, onSelec
             strokeDasharray={`${filledLen.toFixed(2)} ${totalLen.toFixed(2)}`}
             style={{ transition: 'stroke-dasharray 350ms ease-out, stroke 300ms ease-out' }}
           />
-          {/* 85% early-warning threshold tick */}
+          {/* 85% early-warning threshold tick and outside-the-arc label */}
           <line
             x1={tickInner.x.toFixed(2)}
             y1={tickInner.y.toFixed(2)}
@@ -103,18 +137,27 @@ export function Gauge({ name, fillPct, status, source, selected = false, onSelec
             strokeLinecap="round"
           />
           <text
-            x={CX}
-            y={CY + 4}
+            x={thresholdLabel.x.toFixed(2)}
+            y={thresholdLabel.y.toFixed(2)}
             textAnchor="middle"
-            className="tabular-nums fill-[var(--text)] text-[20px] font-bold"
+            dominantBaseline="central"
+            className="tabular-nums fill-[var(--text)] text-[10px] font-bold"
+          >
+            {DESIGN_TARGETS.earlyWarningPct}%
+          </text>
+          <text
+            x={CX}
+            y={CY + 2}
+            textAnchor="middle"
+            className="tabular-nums fill-[var(--text)] text-[21px] font-bold"
           >
             {clamped}%
           </text>
           <text
             x={CX}
-            y={CY + 24}
+            y={CY + 18}
             textAnchor="middle"
-            className="fill-[var(--text-muted)] text-[10px]"
+            className="fill-[var(--text-muted)] text-[10.5px]"
           >
             Ambang {DESIGN_TARGETS.earlyWarningPct}%
           </text>
